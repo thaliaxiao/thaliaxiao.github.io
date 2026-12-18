@@ -1,0 +1,18 @@
+@font-face{font-family:StudioTitle;src:url("fonts/CormorantGaramond_700Bold_Italic.ttf") format("truetype");font-display:swap}
+@font-face{font-family:StudioCopy;src:url("fonts/DMSans_400Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:StudioInk;src:url("fonts/Caveat_400Regular.ttf") format("truetype");font-display:swap}
+#journal .spread[inert] .zoom{visibility:hidden}
+#journal .spread #jbBack.studio-return{padding-left:4px!important}
+#journal .spread #jbBack.studio-return:not(:hover,:focus-visible){text-shadow:none!important}
+#journal .spread button.zoom{transform:rotate(-3deg)}
+#journal .spread button.zoom:is(:hover,:focus-visible){transform:translateY(-5%) scale(1.055) rotate(-1deg)}
+#journal .spread button.zoom:active{transform:translateY(1px)}
+#journal .spread #download:focus-visible,#journal .spread #viewCV:focus-visible{outline-offset:2px}
+@media (max-aspect-ratio:1/1){
+ html body dialog#journal button.studio-audio,html body dialog#journal button.studio-home{
+  top:clamp(6px,1.1vw,13px)!important;
+  min-width:clamp(30px,8.5vw,43px)!important;
+  width:clamp(30px,8.5vw,43px)!important;height:clamp(30px,8.5vw,43px)!important
+ }
+ html body dialog#journal button.studio-audio{right:calc(3% + clamp(38px,10.5vw,53px))!important}
+}

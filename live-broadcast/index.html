@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live Broadcast &amp; Production · Thalia Xiao</title>
+<link rel="preload" href="media/twin.png" as="image">
+<link rel="stylesheet" href="room.css"><link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="/audio-assets/return-nav.css">
+</head>
+<body>
+<main>
+<div class="scene">
+<div class="room"></div>
+<header>
+<div class="brand"><span>Thalia Xiao ✧</span><a id="back" class="studio-return" href="/projects.html"><span aria-hidden="true">←</span> Back to Projects</a></div>
+<h1>Live Broadcast &amp; Production</h1>
+</header>
+<div class="wall">
+<button class="monitor air" data-show="0" aria-haspopup="dialog">
+<span class="glass"><span class="photos"><img src="media/studio.webp" alt="" style="object-position:50% 53%"></span>
+<span class="caption"><strong>On Air</strong><span class="role">Sound Operator &amp; Pre-production</span><span class="place">University of Westminster <b>·</b> October 2026</span></span>
+<span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></button>
+<button class="monitor stage" data-show="1" aria-haspopup="dialog">
+<span class="glass"><span class="photos"><img src="media/gala.webp" alt="" style="object-position:50% 27%"></span>
+<span class="caption"><strong>Stage &amp; Event Production</strong><span class="role">Stage Technical Lead</span><span class="place">Northwest A&amp;F University <b>·</b> 2022–2026</span></span>
+<span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></button>
+</div>
+<div class="console" role="group" aria-label="Microphone mixer demo" data-silent>
+<div id="board" aria-hidden="true"></div>
+<div class="bank" id="bank"></div>
+<div id="mix-readout">Drag a fader · M to mute</div>
+</div>
+<div id="stars" aria-hidden="true"></div>
+</div>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="mist"><div class="gleam"></div></div>
+  <div class="scrollTop"><div id="reading"></div><button id="close" class="studio-return rose"><span aria-hidden="true">←</span> Back to Live Broadcast</button><nav id="chapterNav" aria-label="Switch project"><button>On Air</button><button>Stage &amp; Event Production</button></nav></div>
+  <article id="story"></article>
+  <footer class="end"><button id="return" class="studio-return rose"><span aria-hidden="true">←</span> Back to Live Broadcast</button><button id="top">Back to top ↑</button></footer>
+</dialog>
+<dialog id="focusView" aria-labelledby="focusTitle">
+  <div class="tools"><div id="focusTitle"></div><button id="dismiss" aria-label="Close enlarged view">×</button></div>
+  <div id="focusBody"></div><nav id="galleryBar" aria-label="Photographs" hidden></nav><nav id="pages" aria-label="Original script" hidden>
+    <button id="prevPage" aria-label="Previous page">‹</button>
+    <select id="pageNumber" aria-label="Script page"></select>
+    <button id="nextPage" aria-label="Next page">›</button>
+    <a href="media/script/on-air.docx" download="Script on air.docx">Original DOCX ↓</a>
+  </nav>
+</dialog>
+<script src="script.js"></script>
+<script src="room.js"></script>
+<script src="mixer.js"></script>
+</body>
+</html>
