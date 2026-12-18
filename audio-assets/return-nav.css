@@ -1,0 +1,50 @@
+/* Shared upper-left navigation. Pages decide where the link sits and where it leads. */
+.studio-return:is(#back,#close,#return,#detail-back,#jbBack,.back):not([hidden]){
+  display:flex; width:max-content; align-items:center; justify-content:flex-start; gap:.4em;
+  padding:5px 0; background:transparent; border:none; border-radius:3px; box-shadow:none;
+  font:italic 500 clamp(13px,1.25vw,17px)/1.25 Georgia,serif;
+  letter-spacing:normal; text-transform:none; text-decoration:none; white-space:nowrap;
+  color:var(--return-ink,#fff5fb); text-shadow:0 1px 5px var(--return-shadow,#634778);
+  cursor:pointer; transition:transform .2s,text-shadow .2s;
+}
+.studio-return:is(#back,#close,#return,#detail-back,#jbBack,.back):not([hidden]) > span{
+  display:inline-block; position:static; inset:auto; transform:none; translate:none;
+  background:transparent; padding:0; border:none; border-radius:0; margin:0;
+  width:auto; height:auto; font:inherit; color:inherit; line-height:inherit; text-shadow:inherit;
+  opacity:1; filter:none; pointer-events:none;
+}
+.studio-return:is(#back,#close,#return,#detail-back,#jbBack,.back):is(:hover,:focus-visible){
+  transform:translateX(-3px); filter:none; color:var(--return-ink,#fff5fb);
+  text-shadow:0 0 12px var(--return-glow,#fff1fe);
+}
+.studio-return:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.studio-return.rose,#journal #jbBack{
+  --return-ink:#752344; --return-shadow:#fff5fa99; --return-glow:#fff;
+}
+@media(max-width:520px){.studio-return:is(#back,#close,#return,#detail-back,#jbBack,.back):not([hidden]){font-size:12px}}
+/* Preserve the return control's position inside the book. */
+#journal #jbBack.studio-return{
+  padding:0 0 0 10px!important; min-height:22px; width:max-content;
+  background:none!important; border:0!important; box-shadow:none!important;
+  font:italic 500 clamp(13px,1.25vw,17px)/1.25 Georgia,serif!important;
+  color:var(--return-ink)!important; letter-spacing:normal!important;
+  text-transform:none!important; transform:none!important;
+  transition:translate .2s,text-shadow .2s!important;
+}
+#journal #jbBack.studio-return:is(:hover,:focus-visible){translate:-3px 0}
+#journal #jbBack.studio-return::before,#journal #jbBack.studio-return::after{content:none!important}
+#journal #jbBack.studio-return span{
+  position:static!important; inset:auto!important; transform:none!important;
+  opacity:1!important; background:transparent!important; border:0!important; border-radius:0!important;
+  padding:0!important; margin:0!important; font:inherit!important; color:inherit!important;
+  text-shadow:inherit!important; pointer-events:none;
+}
+#journal .spread[inert] #jbBack.studio-return{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  .studio-return:is(#back,#close,#return,#detail-back,#jbBack,.back),#journal #jbBack.studio-return{transition:none!important;transform:none!important}
+  #journal #jbBack.studio-return:is(:hover,:focus-visible){translate:none}
+}
+
+/* Shown only if the browser refused an audible start. */
+.video-frame:has(.enable-teaser),.film-frame:has(.enable-teaser){position:relative}
+button.enable-teaser{position:absolute;z-index:8;inset:12px auto auto 12px;cursor:pointer;display:block;width:auto;height:auto;background:#28162be0;border:1px solid #fff9;border-radius:22px;padding:9px 16px;color:white;font:500 15px/1.25 Arial,sans-serif}

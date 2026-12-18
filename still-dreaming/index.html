@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4c7d9">
+<meta name="description" content="Are You Really Awake?, an audiovisual essay by Thalia Xiao — a journey through dreams and an uncertain awakening.">
+<title>Are You Really Awake? · Thalia Xiao</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/audio-assets/return-nav.css">
+</head>
+<body>
+<div class="dream-scene" aria-hidden="true"><div class="dream-image"></div><div class="dream-light"></div><div class="dream-dust" id="dream-dust"></div></div>
+<header class="site-header wrap">
+  <div>
+    <a class="brand" href="/">Thalia Xiao <span>✧</span></a>
+    <a class="back studio-return rose" href="/films.html"><span aria-hidden="true">←</span> Back to Film &amp; Editing</a>
+  </div>
+  <div class="header-actions">
+    <button id="sound" class="icon-button" aria-pressed="false" aria-label="Unmute teaser" title="Unmute teaser"><span aria-hidden="true">♪</span><span class="mute-slash" aria-hidden="true"></span></button>
+    <a class="icon-button home" href="/" aria-label="Back to Studio" title="Back to Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v12h5v-6h4v6h5V9"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="project-title">
+    <div class="title-row">
+      <h1 id="project-title">Are You Really Awake?<span class="title-star" aria-hidden="true">✧</span></h1>
+      <div class="film-actions"><a class="film-watch" href="https://youtu.be/sQmfgJSD4wc" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> Watch Full Film</a></div>
+    </div>
+    <div class="hero-grid">
+      <div class="project-info glass">
+        <h2>Project Info</h2>
+        <dl><div><dt>Duration</dt><dd>Approx. 5 min</dd></div><div><dt>Format</dt><dd>Audiovisual Essay</dd></div><div><dt>Roles</dt><dd>Editor / Sound Designer</dd></div><div><dt>Year</dt><dd>2026</dd></div></dl>
+        <h3>Synopsis</h3>
+        <p>A journey through the shifting emotions of dreams, where beauty gives way to nostalgia, unease and an uncertain awakening.</p>
+      </div>
+      <figure class="hero-video">
+        <div class="video-frame">
+          <video data-project-teaser id="teaser" controls loop playsinline preload="metadata" poster="assets/poster.webp" aria-label="Are You Really Awake? teaser"><source src="assets/teaser.mp4" type="video/mp4"></video>
+        </div>
+        <figcaption class="teaser-caption">Teaser · 11 sec</figcaption>
+      </figure>
+    </div>
+  </section>
+  <nav class="story-nav" aria-label="Film sections">
+    <a href="#introduction" aria-current="location">Creative Concept</a>
+    <a href="#journey">Emotional Journey</a>
+    <a href="#editing">Editing Process</a>
+    <a href="#sound-design">Sound Design</a>
+  </nav>
+  <div class="story">
+    <section class="glass concept" id="introduction">
+      <div class="copy">
+        <h2>Creative Concept</h2>
+        <p>I have always been fascinated by dreams and the emotions they evoke. In <i>Are You Really Awake?</i>, I bring together dreamcore imagery found online, selected scenes from films, music and dialogue to construct an immersive dream experience.</p>
+        <p>Rather than telling a conventional story, I explore the changing feelings of a dream, moving from beauty and comfort towards nostalgia, unease and the desire to escape. The ending leaves one question unresolved: have we really woken up?</p>
+      </div>
+    </section>
+    <section class="glass journey" id="journey">
+      <h2>Emotional Journey</h2>
+      <div class="dream-timeline" id="dream-timeline">
+        <div class="mood-track" role="tablist" aria-label="The five stages of the dream">
+          <button class="mood" role="tab" id="tab-0" aria-controls="mood-panel" aria-selected="true" data-index="0" style="--mood:#f7b5cf"><span class="mood-orb"></span><span>Beauty</span></button>
+          <button class="mood" role="tab" id="tab-1" aria-controls="mood-panel" aria-selected="false" data-index="1" style="--mood:#edb98f"><span class="mood-orb"></span><span>Nostalgia</span></button>
+          <button class="mood" role="tab" id="tab-2" aria-controls="mood-panel" aria-selected="false" data-index="2" style="--mood:#ba9bc9"><span class="mood-orb"></span><span>Unease</span></button>
+          <button class="mood" role="tab" id="tab-3" aria-controls="mood-panel" aria-selected="false" data-index="3" style="--mood:#967cb5"><span class="mood-orb"></span><span>Escape</span></button>
+          <button class="mood" role="tab" id="tab-4" aria-controls="mood-panel" aria-selected="false" data-index="4" style="--mood:#9dcbd8"><span class="mood-orb"></span><span>Awakening</span></button>
+        </div>
+        <div id="mood-panel" class="mood-panel" role="tabpanel" aria-labelledby="tab-0" aria-live="polite">
+          <div class="mood-atmosphere" aria-hidden="true"></div>
+          <div class="mood-content">
+            <div class="mood-media">
+              <figure class="mood-hero"><img id="mood-image" src="assets/journey/beauty-1.webp" alt="Two children by the sea" width="1280" height="720"></figure>
+              <div class="mood-thumbs" id="mood-thumbs" role="group" aria-label="Beauty film stills"></div>
+            </div>
+            <div class="mood-copy"><h3 id="mood-title">Beauty</h3><p id="mood-description">I begin with a sense of wonder, freedom and comfort. The gentle rhythm and dreamlike imagery invite the viewer to stay in this beautiful world.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="glass editing" id="editing">
+      <h2>Editing Process</h2>
+      <div class="editing-grid">
+        <figure class="edit-shot"><img src="assets/editing.webp" alt="Thalia's Premiere Pro editing timeline, with layered video footage, film dialogue, music and effects" loading="lazy"></figure>
+
+      </div>
+    </section>
+    <section class="glass sound-design" id="sound-design">
+      <div class="sound-copy copy">
+        <h2>Sound Design</h2>
+        <p>I selected five music tracks with distinct emotional tones to connect the different stages of the film. I combined transitional sound effects, layered sounds, and fade-ins and fade-outs to create natural, seamless transitions between the tracks.</p>
+        <p>I also added sound effects to specific actions, such as the moment a hand squeezes a flower. Towards the end, during the tense escape sequence, I layered a heartbeat with rapid breathing to heighten the sense of urgency and anxiety.</p>
+        <a class="listen" href="https://youtu.be/sQmfgJSD4wc" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> Watch Full Film</a>
+      </div>
+    </section>
+    <footer class="awakening">
+      <h2>Are you really awake?</h2>
+      <a href="#project-title" class="top-link">Back to top ↑</a>
+    </footer>
+  </div>
+</main>
+<script src="script.js"></script>
+<script src="/audio-assets/teasers.js"></script>
+</body>
+</html>
