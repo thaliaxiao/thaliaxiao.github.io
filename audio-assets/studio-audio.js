@@ -1,13 +1,29 @@
 (()=>{
   'use strict';
   const bg=new Audio(new URL('moonlit-waltz.mp3',document.currentScript.src).href);
-  bg.id='studioBackgroundMusic';bg.loop=true;bg.preload='auto';bg.volume=.10;bg.setAttribute('aria-hidden','true');
+  bg.id='studioBackgroundMusic';bg.loop=true;bg.preload='auto';bg.volume=0;bg.setAttribute('aria-hidden','true');
   document.body.append(bg);
   const sound=document.createElement('button');sound.type='button';sound.className='studio-audio';sound.id='studioAudio';
   const home=document.createElement('button');home.type='button';home.className='studio-home';home.id='studioHome';home.title='Back to Studio';home.setAttribute('aria-label','Back to Studio');
   home.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>';
   const glyph='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9Z"/>';
-  let muted=false;try{muted=localStorage.getItem('thalia-music-muted')==='1'}catch{}
+  let muted=false, effectsOn=true;
+  const fx=document.createElement('button');
+  fx.type='button';fx.className='studio-audio';fx.id='studioEffects';
+  fx.style.setProperty('translate','calc(-100% - 10px) 0','important');
+  const hint=document.createElement('span');
+  hint.textContent='Tap anywhere for sound';
+  hint.style.cssText='position:fixed;top:72px;right:16px;pointer-events:none;z-index:2147482999;background:#fff3f9eb;color:#714765;border-radius:24px;padding:7px 13px;font:italic 14px Georgia';
+  const style=document.createElement('style');
+  style.textContent='html body:has(#studio-entrance) #studioEffects{opacity:0!important;pointer-events:none!important}';
+  document.head.append(style);
+  function updateFX(){
+    fx.title=effectsOn?'Mute sound effects':'Enable sound effects';
+    fx.setAttribute('aria-label',fx.title);fx.setAttribute('aria-pressed',String(effectsOn));
+    fx.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>'+(effectsOn?'':'<path d="M3 3l18 18"/>')+'</svg>';
+    if(output)output.gain.value=effectsOn ? .46 : 0;
+  }
+  fx.onclick=e=>{e.stopPropagation();effectsOn=!effectsOn;unlock();updateFX();if(effectsOn)effect('tap')};
   let activated=false,ctx,output,noise,playing=false;
   let film=null, resumeTimer=0, held=false, filmQuiet=false;
   function takeFilm(video){
@@ -28,28 +44,43 @@
   document.getElementById('films')?.addEventListener('close',()=>releaseFilm(film));
   const musicOn=()=>!muted&&playing&&!bg.paused;
   function refresh(){
+    if(playing||held||muted||activated)hint.remove();
     const quiet=film?(film.muted||film.volume===0):!musicOn();
     sound.innerHTML=glyph+(quiet?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 9a4.4 4.4 0 0 1 0 6m2.8-8.5a8.1 8.1 0 0 1 0 11"/>')+'</svg>';
     const label=film?(quiet?'Unmute teaser':'Mute teaser'):(quiet?'Play background music':'Mute background music');
     sound.setAttribute('aria-label',label);sound.setAttribute('aria-pressed',String(quiet));sound.title=label;
   }
+  const entering=()=>!!document.getElementById('studio-entrance');
+  let fade=0;
+  function fadeIn(){
+    cancelAnimationFrame(fade);
+    const start=performance.now();
+    function step(now){
+      const t=Math.min(1,Math.max(0,(now-start)/1700));
+      bg.volume=.07*t*t*(3-2*t);
+      if(t<1&&!bg.paused)fade=requestAnimationFrame(step);
+    }
+    fade=requestAnimationFrame(step);
+  }
+  window.addEventListener('studio-entered',sync,{once:true});
   function sync(){
+    if(entering())return;
     if(held||muted||document.hidden){bg.pause();playing=false;refresh();return}
     if(bg.paused){
       // Try autoplay when permitted; retry on the next genuine gesture if the browser blocks it.
-      try{const pending=bg.play();pending?.then(()=>{if(!bg.paused&&!muted){playing=true;refresh()}}).catch(()=>{if(bg.paused){playing=false;refresh()}})}catch{playing=false;refresh()}
+      try{const pending=bg.play();pending?.then(()=>{if(!bg.paused&&!muted){playing=true;refresh()}}).catch(err=>{if(err.name==='NotAllowedError'&&!activated&&!muted&&!held&&!document.hidden)document.body.append(hint);if(bg.paused){playing=false;refresh()}})}catch{playing=false;refresh()}
     }
   }
   function unlock(){
-    activated=true;
+    activated=true;hint.remove();
     if(!ctx){
       const Context=window.AudioContext||window.webkitAudioContext;
-      if(Context){try{ctx=new Context();output=ctx.createGain();output.gain.value=.46;output.connect(ctx.destination);
+      if(Context){try{ctx=window.studioEntrance?.audio||new Context();output=ctx.createGain();output.gain.value=effectsOn ? .46 : 0;output.connect(ctx.destination);
         noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2.4),ctx.sampleRate);let data=noise.getChannelData(0);
         for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       }catch{}}
     }
-    if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
+    if(ctx && ['suspended','interrupted'].includes(ctx.state))ctx.resume().catch(()=>{});
     sync();
   }
   sound.addEventListener('click',e=>{
@@ -60,7 +91,7 @@
       refresh();return;
     }
     // When autoplay was blocked, the first speaker click STARTS music, not an unnecessary mute.
-    muted=musicOn();try{localStorage.setItem('thalia-music-muted',muted?'1':'0')}catch{}
+    muted=musicOn();
     unlock();refresh();
   });
   home.addEventListener('click',e=>{
@@ -75,13 +106,22 @@
   function mount(){
     const dialogs=[...document.querySelectorAll('dialog[open]')];
     const dest=dialogs.find(d=>d.id==='viewer')||dialogs.at(-1)||document.body;
+    const water=dest.id==='underwaterContact';
+    const tools=water&&document.getElementById('contactViewport')?.shadowRoot?.querySelector('.tools');
+    if(tools){
+      fx.className='';fx.style.removeProperty('translate');
+      if(fx.parentNode!==tools)tools.prepend(fx);
+    }else{
+      fx.className='studio-audio';fx.style.setProperty('translate','calc(-100% - 10px) 0','important');
+      if(fx.parentNode!==dest)dest.append(fx);
+    }
     if(sound.parentNode!==dest)dest.append(sound);
     if(dest===document.body||dest.id==='underwaterContact'){home.remove();}else if(home.parentNode!==dest)dest.append(home);
   }
   new MutationObserver(mount).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
-  refresh();mount();
-  bg.addEventListener('playing',()=>{playing=true;refresh()});
-  bg.addEventListener('pause',()=>{playing=false;refresh()});
+  updateFX();refresh();mount();
+  bg.addEventListener('playing',()=>{fadeIn();playing=true;refresh()});
+  bg.addEventListener('pause',()=>{cancelAnimationFrame(fade);bg.volume=0;playing=false;refresh()});
   bg.addEventListener('ended',()=>{playing=false;refresh()});
   bg.addEventListener('error',()=>{playing=false;refresh()});
   document.addEventListener('visibilitychange',sync);
@@ -98,7 +138,7 @@
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+Math.min(.08,duration*.26));g.gain.exponentialRampToValueAtTime(.0001,t+duration);
     s.connect(b).connect(g).connect(output);s.start(t,0,duration);
   }
-  const lastEffect=new Map(),cooldown={cat:4100,waterRipple:460,underwaterRipple:560,waterTap:210,underwaterTap:220,reelTick:95,tvHover:105,folderHover:180,bookHover:220,pageEdge:400,stickerLift:120,stickerDrop:120};
+  const lastEffect=new Map(),cooldown={bookSlide:470,reelSpin:650,cat:4100,waterRipple:460,underwaterRipple:560,waterTap:210,underwaterTap:220,reelTick:95,tvHover:105,folderHover:180,bookHover:220,pageEdge:400,stickerLift:120,stickerDrop:120};
   // A short formant glide gives the kitten a soft, recognisable mew rather than a UI beep.
   function mew(){
     const t=ctx.currentTime,o=ctx.createOscillator(),amp=ctx.createGain(),dry=ctx.createGain();
@@ -109,7 +149,7 @@
     o.start(t);o.stop(t+.58);
   }
   function effect(name){
-    if(held||!activated||!ctx||document.hidden)return;
+    if(entering()||!effectsOn||held||!activated||!ctx||document.hidden)return;
     const now=performance.now();if(now-(lastEffect.get(name)??-Infinity)<(cooldown[name]??120))return;lastEffect.set(name,now);
     switch(name){
       case 'night':tone(660,0,.35,.10);tone(440,.13,.48,.075);break;
@@ -118,6 +158,16 @@
       case 'camera':wash(0,.07,.21,2150,900);wash(.11,.09,.17,1400,450);tone(523,.24,.4,.036);break;
       case 'paper':case 'pageTurn':wash(0,.22,.10,3200,1700,.65);wash(.13,.46,.13,1450,390,.8);wash(.48,.17,.09,2600,800,.8);break;
       case 'pageEdge':wash(0,.15,.035,2500,1400,.7);break;
+      case 'bookSlide':
+        wash(0,.23,.065,2450,1050,.68);
+        wash(.066,.24,.044,920,510,.94);
+        tone(205,.215,.07,.018,135,'triangle');break;
+      case 'reelSpin':
+        wash(0,.39,.037,320,920,1.9);
+        [0,.093,.164,.22,.267,.309].forEach((t,i)=>{
+          wash(t,.033,.065-i*.008,1700+i*105,840,1.4);
+          tone(260+14*i,t,.03,.024-i*.003,150,'triangle');
+        });break;
       case 'bookHover':wash(0,.12,.035,2300,1350,.9);tone(810,.025,.12,.023,650);break;
       case 'bookOpen':wash(0,.64,.12,1100,370,.8);tone(440,.19,.37,.050,640);break;
       case 'bookClose':wash(0,.33,.09,1300,680,.8);tone(125,.29,.20,.08,85);wash(.27,.08,.12,930,350);break;
@@ -140,6 +190,7 @@
       case 'surface':wash(0,1.02,.14,240,1700);tone(252,.19,.64,.072,430);break;
       case 'cork':tone(152,.23,.12,.22,73);wash(.23,.13,.26,1450,340);[0,.10,.19,.35].forEach((n,i)=>tone(500+i*160,.34+n,.16,.085,850+i*100));wash(1.16,.45,.11,2100,820);break;
       case 'fish':tone(690,0,.15,.09,1180);tone(860,.12,.19,.05,620);break;
+      case 'paw':tone(215+Math.random()*45,0,.074,.034,115,'triangle');wash(0,.055,.045,1050,480);break;
       case 'cat':mew();break;
       case 'return':tone(420,0,.20,.063);tone(330,.11,.30,.055);break;
       case 'link':tone(740,0,.23,.08);tone(988,.065,.27,.045);break;
@@ -151,11 +202,11 @@
   function bind(doc){
     if(bound.has(doc))return;bound.add(doc);
     // Touch browsers grant activation on pointerup/touchend, desktop normally on pointerdown.
-    const gesture=e=>{if(e.isTrusted&&!e.target.closest?.('.studio-audio,.studio-home,[data-silent]'))unlock()};
+    const gesture=e=>{if(e.isTrusted&&!e.composedPath().some(n=>n===fx||n===sound||n.id==='sound'))unlock()};
     for(const type of ['pointerdown','pointerup','touchend','click'])doc.addEventListener(type,gesture,{capture:true,passive:true});
     doc.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)gesture(e)},{capture:true,passive:true});
     doc.addEventListener('click',e=>{
-      if(!e.isTrusted)return;const el=e.target.closest?.('button,a,summary,[role="button"]');
+      if(!e.isTrusted||e.composedPath().includes(fx))return;const el=e.target.closest?.('button,a,summary,[role="button"]');
       if(!el||el.closest('[data-silent]')||el.matches('.studio-audio,.studio-home,[disabled]'))return;unlock();
       if(doc!==document){
         const title=doc.title;
@@ -178,7 +229,9 @@
       if(e.pointerType==='touch')return;
       const el=e.target.closest?.('button,a,summary');if(!el||el.contains(e.relatedTarget))return;
       if(doc===document){
-        if(el.matches('#channels button'))effect('tvHover');
+        if(el.matches('#shelf'))effect('bookSlide');
+        else if(el.matches('#cine'))effect('reelSpin');
+        else if(el.matches('#channels button'))effect('tvHover');
         else if(el.matches('#jbBack,#viewCV,#download,#journal .zoom'))effect('bookHover');
         else if(el.closest('#pathTV')&&el.matches('button,summary'))effect('tvHover');
       }else if(doc.title.includes('My Projects')){
@@ -192,6 +245,8 @@
     doc.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')frameLoad(e.target)},true);
     doc.querySelectorAll('iframe').forEach(frameLoad);
   }
+  bg.addEventListener("playing",()=>{if(!ctx)unlock()});
   bind(document);
+  if(window.studioEntrance?.unlocked)unlock();
   sync();
 })();

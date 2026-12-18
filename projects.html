@@ -95,6 +95,8 @@ const folderArt=[
        const t=Math.min(1,(trip.time+=dt)/trip.duration);
        const s=t-Math.sin(t*2*Math.PI)*.105;
        x=trip.from+(trip.target-trip.from)*s;
+       const foot=Math.floor(trip.steps*s);
+       if(foot>0&&foot!==trip.foot){trip.foot=foot;window.studioAudio?.effect('paw')}
        const lift=Math.sin(Math.PI*trip.steps*s)**2;
        photo.style.transform='translateY('+(-.54*lift).toFixed(3)+'cqw)';
        place();

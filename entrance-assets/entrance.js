@@ -94,6 +94,16 @@
     while(stageFx.children.length>160)stageFx.firstElementChild.remove();
   }
   function clearHover() { if(hover)hover.classList.remove("near"); hover=null;pointer=null;pointerGlow.classList.remove("shown"); }
+  let lastLetterSound=-Infinity;
+  function letterSound(letter){
+    const now=performance.now();
+    if(now-lastLetterSound<125||audio?.state!=='running'||document.hidden)return;
+    lastLetterSound=now;
+    const notes=[783.99,880,987.77,1174.66,1318.51,1174.66,987.77,880];
+    const hz=notes[letters.indexOf(letter)%notes.length];
+    glint(hz,.32,.020,0,1.003);
+    glint(hz*2.004,.14,.004,.012);
+  }
   function onPointer(e){
     if(leaving||finished)return;
     const p={x:e.clientX,y:e.clientY}, r=title.getBoundingClientRect();
@@ -102,15 +112,61 @@
     position(pointerGlow,p);pointerGlow.classList.add("shown");pointer=p;
     let best=null,distance=Infinity;
     for(const l of letters){let c=center(l),b=l.getBoundingClientRect();if(p.x>=b.left-12&&p.x<=b.right+12&&p.y>=b.top-14&&p.y<=b.bottom+14){let d=Math.hypot(c.x-p.x,c.y-p.y);if(d<distance){best=l;distance=d}}}
-    if(best!==hover){if(hover)hover.classList.remove("near");hover=best;if(best){best.classList.add("near");let c=center(best);spark(c.x,c.y,7)}}
+    if(best!==hover){if(hover)hover.classList.remove("near");hover=best;if(best){best.classList.add("near");letterSound(best);let c=center(best);spark(c.x,c.y,7)}}
     if(best&&performance.now()-lastPointerFx>80){spark(p.x,p.y,1);lastPointerFx=performance.now()}
   }
   root.addEventListener("pointermove",onPointer);
   root.addEventListener("pointerdown",onPointer);
   root.addEventListener("pointerleave",clearHover);
+  // Particles and notes share the same letter cue, including on slower loads.
+  let audio, shimmer, unlocked=false;
+  const gestures=['pointerdown','pointerup','touchend','keydown'];
+  try{
+    audio=new (window.AudioContext||window.webkitAudioContext)();
+    shimmer=audio.createGain();shimmer.connect(audio.destination);
+  }catch{}
+  const invitation=document.createElement('span');
+  invitation.textContent='Tap anywhere for sound';
+  invitation.style.cssText='position:absolute;bottom:8%;left:50%;transform:translateX(-50%);color:#694e70;font:italic 15px Georgia;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px white';
+  if(audio&&audio.state==='suspended')root.append(invitation);
+  function wake(){
+    if(!audio||finished)return;
+    const first=!unlocked;
+    unlocked=true;
+    invitation.remove();
+    if(first&&audio.state!=='running')audio.resume().then(()=>{
+      if(!finished&&!leaving){glint(659.25,.36,.023);glint(987.77,.55,.016,.075)}
+    }).catch(()=>{});
+    else if(audio.state!=='running')audio.resume().catch(()=>{});
+  }
+  for(const name of gestures)window.addEventListener(name,wake,true);
+  function glint(hz,tail,level,delay=0,ratio=1.014){
+    if(!shimmer||audio.state!=='running'||document.hidden)return;
+    const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.setValueAtTime(hz,t);
+    o.frequency.exponentialRampToValueAtTime(hz*ratio,t+tail);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(level,t+Math.min(.014,tail*.18));
+    g.gain.exponentialRampToValueAtTime(.00001,t+tail);
+    o.connect(g).connect(shimmer);o.start(t);o.stop(t+tail+.01);
+  }
+  function illuminate(i){
+    // Welcome / to / my / space. Each word starts with a glassy accent.
+    const accents={1:523.25,5:659.25,8:783.99,10:587.33,12:659.25,15:880};
+    if(!reduce)glint(1050+i*35,.065,.007,0,1.12);
+    if(accents[i]&&!reduce){
+      glint(accents[i],.39,.032);
+      glint(accents[i]*2.002,.22,.007,.009);
+    }
+    if(i===letters.length){
+      glint(523.25,1.18,.032);
+      glint(783.99,1.06,.026,.046);
+      glint(1046.5,1.17,.019,.097);
+    }
+  }
   function depart(){
     if(leaving||finished)return;
-    leaving=true;clearHover();
+    invitation.remove();leaving=true;clearHover();
     // First let the complete sentence dissolve into starlight while the sky stays visible.
     letters.forEach(l=>{const c=center(l);spark(c.x,c.y,5,true)});
     root.classList.add("departing");
@@ -123,7 +179,10 @@
     if(finished)return;
     finished=true;
     clearTimeout(endTimer);clearTimeout(revealTimer);clearTimeout(watchdog);cancelAnimationFrame(raf);
+    for(const name of gestures)window.removeEventListener(name,wake,true);
+    if(shimmer)shimmer.disconnect();
     root.remove();
+    window.dispatchEvent(new Event("studio-entered"));
   }
   function tick(now){
     if(finished)return;
@@ -134,7 +193,7 @@
     if(displayed<next && now-lastStep>=interval){
       const l=letters[displayed++],p=center(l);
       position(orb,p);starPosition=p;orb.classList.add("shown");
-      l.classList.add("lit");spark(p.x,p.y,3);
+      l.classList.add("lit");illuminate(displayed);spark(p.x,p.y,3);
       lastStep=now;
     }
     if(ready&&displayed===letters.length){
@@ -146,7 +205,7 @@
     }
     raf=requestAnimationFrame(tick);
   }
-  window.studioEntrance={ mark, watch, sceneReady };
+  window.studioEntrance={ mark, watch, sceneReady, audio, get unlocked(){return unlocked} };
   const skyPreview=new Image();
   skyPreview.src="entrance-assets/studio-day-sky.webp";
   watch("background",skyPreview);
